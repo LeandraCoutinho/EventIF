@@ -3,8 +3,8 @@
 Sistema web para divulgação de eventos acadêmicos (semanas de curso, congressos, jornadas), gerenciamento de atividades, inscrições, controle de presença e emissão de certificados no âmbito do **IFCE — Campus Maracanaú**.
 
 - **Disciplina:** Tópicos em Java para a Web (Prof. Corneli Gomes Furtado Júnior)
-- **Integrantes:** *Informe aqui os nomes dos integrantes da equipe*
-- **Vídeo explicativo:** *Adicione aqui o link do vídeo (YouTube não listado ou Google Drive)*
+- **Integrante:** Leandra Coutinho
+- **Vídeo explicativo:** https://youtu.be/Bjue700XUrY
 
 ---
 
