@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Atividades · ' + ${evento.titulo})}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: header('organizador')}"></div>
+
+<main class="page-main">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="mb-3">
+            <a class="btn btn-ghost btn-sm" th:href="@{/organizador/eventos}">← Voltar para meus eventos</a>
+        </div>
+
+        <div class="page-head">
+            <div>
+                <div class="eyebrow">Atividades do Evento</div>
+                <h1 th:text="${evento.titulo}">Evento</h1>
+                <div class="sub">
+                    Período: <span class="mono" th:text="${#temporals.format(evento.dataInicio, 'dd/MM/yyyy')} + ' a ' + ${#temporals.format(evento.dataFim, 'dd/MM/yyyy')}">07/12/2026</span>
+                    · Status: <strong th:text="${evento.status.getDescricao()}">Publicado</strong>
+                </div>
+            </div>
+            <div class="actions">
+                <a class="btn btn-ifce"
+                   th:href="@{/organizador/eventos/{id}/atividades/nova(id=${evento.id})}">+ Atividade</a>
+            </div>
+        </div>
+
+        <div class="card-soft">
+            <div class="empty-state" th:if="${#lists.isEmpty(atividades)}">
+                <h3>Nenhuma atividade cadastrada</h3>
+                <p class="mb-3">Use <strong>+ Atividade</strong> para adicionar palestras, minicursos ou oficinas a este evento.</p>
+                <a class="btn btn-ifce btn-sm"
+                   th:href="@{/organizador/eventos/{id}/atividades/nova(id=${evento.id})}">+ Atividade</a>
+            </div>
+
+            <div class="table-responsive" th:unless="${#lists.isEmpty(atividades)}">
+                <table class="table table-x mb-0">
+                    <thead>
+                    <tr>
+                        <th>Atividade</th>
+                        <th>Tipo</th>
+                        <th>Horário</th>
+                        <th class="text-end">Carga</th>
+                        <th class="text-end">Inscritos / Vagas</th>
+                        <th class="col-acoes">Ações</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="atv : ${atividades}">
+                        <td>
+                            <div class="fw-semibold text-dark" th:text="${atv.titulo()}">Título</div>
+                            <div class="small text-muted" th:text="'Ministrante: ' + ${atv.ministrante()}">Ministrante</div>
+                        </td>
+                        <td>
+                            <span class="category-chip" th:text="${atv.tipo().getDescricao()}">Palestra</span>
+                        </td>
+                        <td class="mono small">
+                            <div th:text="${#temporals.format(atv.inicio(), 'dd/MM/yyyy HH:mm')}">07/12/2026 14:00</div>
+                            <div class="text-muted" th:text="'até ' + ${#temporals.format(atv.fim(), 'dd/MM/yyyy HH:mm')}">até 07/12/2026 16:00</div>
+                        </td>
+                        <td class="text-end mono" th:text="${atv.cargaHoraria()} + 'h'">2h</td>
+                        <td class="text-end mono" th:text="${atv.inscritos()} + ' / ' + ${atv.vagas()}">0 / 30</td>
+                        <td class="col-acoes">
+                            <a class="btn btn-soft-green btn-sm"
+                               th:href="@{/organizador/eventos/{eid}/atividades/{aid}/presenca(eid=${evento.id}, aid=${atv.id()})}">Inscritos e Presença</a>
+                            <a class="btn btn-ghost btn-sm"
+                               th:href="@{/organizador/eventos/{eid}/atividades/{aid}/editar(eid=${evento.id}, aid=${atv.id()})}">Editar</a>
+                            <form method="post"
+                                  th:action="@{/organizador/eventos/{eid}/atividades/{aid}/excluir(eid=${evento.id}, aid=${atv.id()})}"
+                                  th:data-nome="${atv.titulo()}"
+                                  data-confirm-title="Excluir atividade"
+                                  data-confirm-message="Tem certeza que deseja excluir a atividade {nome}? Esta ação não poderá ser desfeita."
+                                  data-confirm-btn="Excluir atividade"
+                                  data-confirm-variant="danger"
+                                  class="d-inline js-confirm-form">
+                                <button type="submit" class="btn btn-reject btn-sm">Excluir</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Criar conta')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: header('cadastro')}"></div>
+
+<main class="page-main">
+    <div class="container">
+        <div class="auth-wrapper">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="card-soft">
+                <div class="card-soft__body p-4">
+                    <div class="eyebrow">Novo Participante</div>
+                    <h1 class="h3 mb-1">Criar conta no EventIF</h1>
+                    <p class="text-muted small mb-4">Preencha seus dados para se inscrever em atividades e emitir certificados.</p>
+
+                    <form th:action="@{/cadastro}" th:object="${form}" method="post" novalidate>
+                        <div class="mb-3">
+                            <label class="form-label" for="nome">Nome completo</label>
+                            <input class="form-control" id="nome" th:field="*{nome}"
+                                   th:errorclass="is-invalid" maxlength="120" placeholder="Ex.: Maria Clara Souza">
+                            <div class="invalid-feedback" th:errors="*{nome}">erro</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="email">E-mail</label>
+                            <input class="form-control" type="email" id="email" th:field="*{email}"
+                                   th:errorclass="is-invalid" maxlength="160" placeholder="nome@exemplo.com">
+                            <div class="invalid-feedback" th:errors="*{email}">erro</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label" for="senha">Senha</label>
+                            <input class="form-control" type="password" id="senha" th:field="*{senha}"
+                                   th:errorclass="is-invalid" minlength="6" maxlength="72" autocomplete="new-password"
+                                   placeholder="Mínimo de 6 caracteres">
+                            <div class="invalid-feedback" th:errors="*{senha}">erro</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-ifce w-100">Criar conta</button>
+                    </form>
+
+                    <div class="text-center mt-4 pt-3 border-top small text-muted">
+                        Já tem cadastro?
+                        <a class="fw-semibold" th:href="@{/login}">Entrar</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

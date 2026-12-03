@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Certificado · ' + ${certificado.eventoTitulo()})}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: header('minhas-inscricoes')}"></div>
+
+<main class="page-main">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap no-print">
+            <a class="btn btn-ghost btn-sm" th:href="@{/minhas-inscricoes}">← Voltar às minhas inscrições</a>
+            <div class="d-flex gap-2">
+                <a class="btn btn-soft-green btn-sm"
+                   th:href="@{/certificados/{id}/pdf(id=${certificado.eventoId()})}">Baixar PDF</a>
+                <button type="button" class="btn btn-ifce btn-sm" onclick="window.print()">Imprimir certificado</button>
+            </div>
+        </div>
+
+        <article class="certificado-folha">
+            <div class="certificado-folha__borda-interna text-center">
+                <div class="eyebrow mb-2">Instituto Federal de Educação, Ciência e Tecnologia do Ceará — Campus Maracanaú</div>
+                <h1 class="mb-4">Certificado de Participação</h1>
+
+                <p class="text-muted mb-2">Certificamos, para os devidos fins, que</p>
+                <div class="certificado-nome mb-3" th:text="${certificado.participanteNome()}">Nome do Participante</div>
+
+                <p class="mx-auto mb-4" style="max-width: 68ch; font-size: 1.02rem; line-height: 1.7;">
+                    participou do evento acadêmico
+                    <strong th:text="${certificado.eventoTitulo()}">Evento</strong>
+                    (<span th:text="${certificado.categoriaNome()}">Categoria</span>),
+                    realizado no período de
+                    <strong class="mono" th:text="${#temporals.format(certificado.dataInicio(), 'dd/MM/yyyy')}">01/01/2026</strong>
+                    a
+                    <strong class="mono" th:text="${#temporals.format(certificado.dataFim(), 'dd/MM/yyyy')}">02/01/2026</strong>,
+                    em <span th:text="${certificado.eventoLocal()}">Local</span>,
+                    totalizando a carga horária de
+                    <strong class="mono" th:text="${certificado.cargaHorariaTotal()} + ' hora(s)'">7 hora(s)</strong>
+                    nas atividades com presença confirmada abaixo:
+                </p>
+
+                <div class="table-responsive text-start mb-4">
+                    <table class="table table-x mb-0">
+                        <thead>
+                        <tr>
+                            <th>Atividade</th>
+                            <th>Tipo</th>
+                            <th>Ministrante</th>
+                            <th>Data / Hora</th>
+                            <th class="text-end">Carga</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="atv : ${certificado.atividades()}">
+                            <td class="fw-semibold" th:text="${atv.titulo()}">Atividade</td>
+                            <td th:text="${atv.tipo().getDescricao()}">Minicurso</td>
+                            <td th:text="${atv.ministrante()}">Ministrante</td>
+                            <td class="mono small" th:text="${#temporals.format(atv.inicio(), 'dd/MM/yyyy HH:mm')}">15/10/2026 14:00</td>
+                            <td class="text-end mono fw-semibold" th:text="${atv.cargaHoraria()} + 'h'">4h</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="text-muted mb-4">
+                    Maracanaú/CE, <span class="mono" th:text="${#temporals.format(certificado.dataEmissao(), 'dd/MM/yyyy')}">30/11/2026</span>.
+                </p>
+
+                <div class="row pt-3 border-top g-3">
+                    <div class="col-md-6">
+                        <div class="fw-semibold text-dark" th:text="${certificado.organizadorNome()}">Coordenação</div>
+                        <div class="small text-muted">Coordenação do Evento · IFCE Campus Maracanaú</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="fw-semibold mono text-dark" th:text="${certificado.codigoVerificacao()}">IFCE-XXXX</div>
+                        <div class="small text-muted">Código de verificação institucional (EventIF)</div>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

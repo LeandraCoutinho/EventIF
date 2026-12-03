@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Minhas inscrições')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: header('minhas-inscricoes')}"></div>
+
+<main class="page-main">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="page-head">
+            <div>
+                <div class="eyebrow">Área do Participante</div>
+                <h1>Minhas Inscrições</h1>
+                <div class="sub">Acompanhe sua participação, presenças registradas e certificados disponíveis.</div>
+            </div>
+            <div class="actions">
+                <a class="btn btn-ifce btn-sm" th:href="@{/}">Explorar eventos</a>
+            </div>
+        </div>
+
+        <div class="card-soft" th:if="${#lists.isEmpty(grupos)}">
+            <div class="empty-state">
+                <h3>Você ainda não possui inscrições</h3>
+                <p class="mb-3">Escolha um evento publicado para se inscrever nas palestras, minicursos e oficinas.</p>
+                <a class="btn btn-ifce btn-sm" th:href="@{/}">Ver eventos publicados</a>
+            </div>
+        </div>
+
+        <div class="d-flex flex-column gap-4" th:unless="${#lists.isEmpty(grupos)}">
+            <section class="card-soft" th:each="grupo : ${grupos}">
+                <div class="card-soft__head">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                            <span class="badge-st"
+                                  th:classappend="${grupo.statusEvento().name() == 'PUBLICADO'} ? ' st-publicado' : ' st-encerrado'"
+                                  th:text="${grupo.statusEvento().getDescricao()}">Publicado</span>
+                            <span class="category-chip" th:text="${grupo.categoriaNome()}">Categoria</span>
+                        </div>
+                        <h2 class="h5 m-0">
+                            <a th:href="@{/eventos/{id}(id=${grupo.eventoId()})}" th:text="${grupo.eventoTitulo()}">Evento</a>
+                        </h2>
+                        <div class="small text-muted mt-1">
+                            <span class="mono" th:text="${#temporals.format(grupo.dataInicio(), 'dd/MM/yyyy')} + ' a ' + ${#temporals.format(grupo.dataFim(), 'dd/MM/yyyy')}">Período</span>
+                            · <span th:text="${grupo.local()}">Local</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2 flex-wrap" th:if="${grupo.certificadoDisponivel()}">
+                        <a class="btn btn-ifce btn-sm"
+                           th:href="@{/certificados/{id}(id=${grupo.eventoId()})}">Ver certificado</a>
+                        <a class="btn btn-soft-green btn-sm"
+                           th:href="@{/certificados/{id}/pdf(id=${grupo.eventoId()})}">Baixar PDF</a>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-x mb-0">
+                        <thead>
+                        <tr>
+                            <th>Atividade</th>
+                            <th>Tipo</th>
+                            <th>Data / Horário</th>
+                            <th class="text-end">Carga</th>
+                            <th>Presença</th>
+                            <th class="col-acoes">Ações</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item : ${grupo.itens()}">
+                            <td>
+                                <div class="fw-semibold text-dark" th:text="${item.atividadeTitulo()}">Atividade</div>
+                                <div class="small text-muted" th:text="'Ministrante: ' + ${item.ministrante()}">Ministrante</div>
+                            </td>
+                            <td>
+                                <span class="category-chip" th:text="${item.tipo().getDescricao()}">Palestra</span>
+                            </td>
+                            <td class="mono small" th:text="${#temporals.format(item.inicio(), 'dd/MM/yyyy HH:mm')} + ' – ' + ${#temporals.format(item.fim(), 'HH:mm')}">07/12/2026 14:00</td>
+                            <td class="text-end mono" th:text="${item.cargaHoraria()} + 'h'">2h</td>
+                            <td>
+                                <span class="badge-st st-presente" th:if="${item.presente()}">Presente</span>
+                                <span class="badge-st st-ausente" th:unless="${item.presente()}">Aguardando / Ausente</span>
+                            </td>
+                            <td class="col-acoes">
+                                <form th:if="${item.podeCancelar()}"
+                                      method="post"
+                                      th:action="@{/inscricoes/{id}/cancelar(id=${item.inscricaoId()})}"
+                                      th:data-nome="${item.atividadeTitulo()}"
+                                      data-confirm-title="Cancelar inscrição"
+                                      data-confirm-message="Deseja cancelar sua inscrição na atividade {nome}?"
+                                      data-confirm-btn="Cancelar inscrição"
+                                      data-confirm-variant="danger"
+                                      class="d-inline js-confirm-form">
+                                    <button type="submit" class="btn btn-reject btn-sm">Cancelar inscrição</button>
+                                </form>
+                                <span class="small text-muted" th:unless="${item.podeCancelar()}">Iniciada</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

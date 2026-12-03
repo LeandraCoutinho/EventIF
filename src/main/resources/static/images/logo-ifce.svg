@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 120" fill="none">
+  <!-- Linha 1: círculo vermelho + 2 quadrados verdes -->
+  <circle cx="16" cy="16" r="13" fill="#cd191e"/>
+  <rect x="33" y="3" width="24" height="24" rx="4" fill="#2f9e41"/>
+  <rect x="61" y="3" width="24" height="24" rx="4" fill="#2f9e41"/>
+
+  <!-- Linha 2: 2 quadrados verdes -->
+  <rect x="5" y="31" width="24" height="24" rx="4" fill="#2f9e41"/>
+  <rect x="33" y="31" width="24" height="24" rx="4" fill="#2f9e41"/>
+
+  <!-- Linha 3: 3 quadrados verdes -->
+  <rect x="5" y="59" width="24" height="24" rx="4" fill="#2f9e41"/>
+  <rect x="33" y="59" width="24" height="24" rx="4" fill="#2f9e41"/>
+  <rect x="61" y="59" width="24" height="24" rx="4" fill="#2f9e41"/>
+
+  <!-- Linha 4: 2 quadrados verdes -->
+  <rect x="5" y="87" width="24" height="24" rx="4" fill="#2f9e41"/>
+  <rect x="33" y="87" width="24" height="24" rx="4" fill="#2f9e41"/>
+</svg>

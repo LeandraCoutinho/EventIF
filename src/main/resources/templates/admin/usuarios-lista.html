@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Usuários')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: header('admin-usuarios')}"></div>
+
+<main class="page-main">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="page-head">
+            <div>
+                <div class="eyebrow">Administração da Plataforma</div>
+                <h1>Usuários e Perfis</h1>
+                <div class="sub">Conceda ou retire o perfil de Organizador aos usuários cadastrados.</div>
+            </div>
+        </div>
+
+        <div class="card-soft">
+            <div class="table-responsive">
+                <table class="table table-x mb-0">
+                    <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>E-mail</th>
+                        <th>Perfis</th>
+                        <th>Status</th>
+                        <th class="col-acoes">Ações</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="u : ${usuarios}">
+                        <td class="fw-semibold text-dark" th:text="${u.nome()}">Nome</td>
+                        <td th:text="${u.email()}">email@ifce.edu.br</td>
+                        <td>
+                            <div class="d-flex gap-1 flex-wrap">
+                                <span class="category-chip" th:each="p : ${u.perfisExibicao()}" th:text="${p}">Participante</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge-st st-publicado" th:if="${u.ativo()}">Ativo</span>
+                            <span class="badge-st st-encerrado" th:unless="${u.ativo()}">Inativo</span>
+                        </td>
+                        <td class="col-acoes">
+                            <form th:unless="${u.organizador()}"
+                                  method="post"
+                                  th:action="@{/admin/usuarios/{id}/organizador/conceder(id=${u.id()})}"
+                                  class="d-inline">
+                                <button type="submit" class="btn btn-soft-green btn-sm">Conceder Organizador</button>
+                            </form>
+
+                            <form th:if="${u.organizador()}"
+                                  method="post"
+                                  th:action="@{/admin/usuarios/{id}/organizador/retirar(id=${u.id()})}"
+                                  th:data-nome="${u.nome()}"
+                                  data-confirm-title="Retirar perfil de organizador"
+                                  data-confirm-message="Tem certeza que deseja retirar o perfil de organizador de {nome}? O usuário continuará ativo no sistema sem acesso à gestão de eventos."
+                                  data-confirm-btn="Retirar Organizador"
+                                  data-confirm-variant="danger"
+                                  class="d-inline js-confirm-form">
+                                <button type="submit" class="btn btn-reject btn-sm">Retirar Organizador</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

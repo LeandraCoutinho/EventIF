@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Página não encontrada')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: header('eventos')}"></div>
+
+<main class="page-main">
+    <div class="container">
+        <div class="card-soft mx-auto text-center" style="max-width: 560px;">
+            <div class="card-soft__body p-5">
+                <span class="badge-st st-encerrado mb-3">Erro 404 · Não Encontrado</span>
+                <h1 class="h3 mb-2">Recurso não encontrado</h1>
+                <p class="text-muted mb-4"
+                   th:text="${mensagemErro ?: 'O evento, atividade ou página solicitada não foi encontrada.'}">
+                    O recurso solicitado não foi encontrado.
+                </p>
+                <a class="btn btn-ifce btn-sm" th:href="@{/}">Voltar para a página inicial</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inscritos e Presença · ' + ${atividade.titulo})}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: header('organizador')}"></div>
+
+<main class="page-main">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="mb-3">
+            <a class="btn btn-ghost btn-sm"
+               th:href="@{/organizador/eventos/{eid}/atividades(eid=${evento.id})}">← Voltar às atividades do evento</a>
+        </div>
+
+        <div class="page-head">
+            <div>
+                <div class="eyebrow" th:text="${evento.titulo}">Evento</div>
+                <h1 th:text="'Lista de Presença · ' + ${atividade.titulo}">Lista de Presença</h1>
+                <div class="sub">
+                    Ministrante: <strong th:text="${atividade.ministrante}">Ministrante</strong> ·
+                    Horário: <span class="mono" th:text="${#temporals.format(atividade.inicio, 'dd/MM/yyyy HH:mm')} + ' – ' + ${#temporals.format(atividade.fim, 'HH:mm')}">Horário</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert-soft alert-soft--info" role="status"
+             th:if="${!podeRegistrarPresenca}">
+            <span>
+                O registro de presença será liberado a partir da data da atividade
+                (<strong class="mono" th:text="${#temporals.format(atividade.inicio, 'dd/MM/yyyy')}">07/12/2026</strong>).
+            </span>
+        </div>
+
+        <div class="card-soft">
+            <div class="empty-state" th:if="${#lists.isEmpty(inscritos)}">
+                <h3>Nenhum participante inscrito nesta atividade</h3>
+                <p class="mb-0">Quando os participantes se inscreverem, eles aparecerão aqui para o registro de presença.</p>
+            </div>
+
+            <form method="post"
+                  th:unless="${#lists.isEmpty(inscritos)}"
+                  th:action="@{/organizador/eventos/{eid}/atividades/{aid}/presenca(eid=${evento.id}, aid=${atividade.id})}">
+                <div class="card-soft__head">
+                    <span class="small text-muted">
+                        Marque os participantes presentes e clique em <strong>Salvar lista de presença</strong>.
+                    </span>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-ghost btn-sm"
+                                th:disabled="${!podeRegistrarPresenca}"
+                                onclick="marcarTodos(true)">Marcar todos</button>
+                        <button type="button" class="btn btn-ghost btn-sm"
+                                th:disabled="${!podeRegistrarPresenca}"
+                                onclick="marcarTodos(false)">Desmarcar todos</button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-x mb-0">
+                        <thead>
+                        <tr>
+                            <th>Participante</th>
+                            <th>E-mail</th>
+                            <th>Data da inscrição</th>
+                            <th class="col-acoes">Presente</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="ins : ${inscritos}">
+                            <td class="fw-semibold text-dark" th:text="${ins.nomeParticipante()}">Nome</td>
+                            <td th:text="${ins.emailParticipante()}">email@ifce.edu.br</td>
+                            <td class="mono small" th:text="${#temporals.format(ins.dataInscricao(), 'dd/MM/yyyy HH:mm')}">01/12/2026 10:00</td>
+                            <td class="col-acoes">
+                                <input class="form-check-input js-presenca-check"
+                                       type="checkbox"
+                                       name="presentesIds"
+                                       style="width: 1.2rem; height: 1.2rem; cursor: pointer;"
+                                       th:id="'presenca-' + ${ins.inscricaoId()}"
+                                       th:value="${ins.inscricaoId()}"
+                                       th:checked="${ins.presente()}"
+                                       th:disabled="${!podeRegistrarPresenca}"
+                                       th:aria-label="'Marcar presença de ' + ${ins.nomeParticipante()}">
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card-soft__body border-top d-flex justify-content-end gap-2">
+                    <button type="submit" class="btn btn-ifce" th:disabled="${!podeRegistrarPresenca}">Salvar lista de presença</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<script>
+    function marcarTodos(valor) {
+        document.querySelectorAll('.js-presenca-check').forEach(function (cb) {
+            cb.checked = valor;
+        });
+    }
+</script>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

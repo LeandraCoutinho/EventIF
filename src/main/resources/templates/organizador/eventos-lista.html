@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Meus eventos')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: header('organizador')}"></div>
+
+<main class="page-main">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="page-head">
+            <div>
+                <div class="eyebrow">Área do Organizador</div>
+                <h1>Meus Eventos</h1>
+                <div class="sub">Gerencie eventos criados por você, suas atividades, publicação e listas de presença.</div>
+            </div>
+            <div class="actions">
+                <a class="btn btn-ifce" th:href="@{/organizador/eventos/novo}">+ Evento</a>
+            </div>
+        </div>
+
+        <div class="card-soft">
+            <div class="empty-state" th:if="${#lists.isEmpty(eventos)}">
+                <h3>Nenhum evento cadastrado ainda</h3>
+                <p class="mb-3">Use <strong>+ Evento</strong> para criar o seu primeiro evento acadêmico em rascunho.</p>
+                <a class="btn btn-ifce btn-sm" th:href="@{/organizador/eventos/novo}">+ Evento</a>
+            </div>
+
+            <div class="table-responsive" th:unless="${#lists.isEmpty(eventos)}">
+                <table class="table table-x mb-0">
+                    <thead>
+                    <tr>
+                        <th>Evento</th>
+                        <th>Categoria</th>
+                        <th>Período</th>
+                        <th>Status</th>
+                        <th class="text-end">Atividades</th>
+                        <th class="col-acoes">Ações</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="ev : ${eventos}">
+                        <td>
+                            <div class="fw-semibold text-dark" th:text="${ev.titulo()}">Título</div>
+                            <div class="small text-muted" th:text="${ev.local()}">Local</div>
+                        </td>
+                        <td>
+                            <span class="category-chip" th:text="${ev.categoriaNome()}">Categoria</span>
+                        </td>
+                        <td class="mono small"
+                            th:text="${#temporals.format(ev.dataInicio(), 'dd/MM/yyyy')} + ' a ' + ${#temporals.format(ev.dataFim(), 'dd/MM/yyyy')}">
+                            07/12/2026 a 11/12/2026
+                        </td>
+                        <td>
+                            <span class="badge-st"
+                                  th:classappend="${ev.status().name() == 'PUBLICADO'} ? ' st-publicado' : (${ev.status().name() == 'RASCUNHO'} ? ' st-rascunho' : ' st-encerrado')"
+                                  th:text="${ev.status().getDescricao()}">Rascunho</span>
+                        </td>
+                        <td class="text-end mono" th:text="${ev.totalAtividades()}">0</td>
+                        <td class="col-acoes">
+                            <a class="btn btn-ghost btn-sm"
+                               th:href="@{/organizador/eventos/{id}/atividades(id=${ev.id()})}">Atividades</a>
+
+                            <form th:if="${ev.status().name() == 'RASCUNHO'}"
+                                  method="post"
+                                  th:action="@{/organizador/eventos/{id}/publicar(id=${ev.id()})}"
+                                  class="d-inline">
+                                <button type="submit" class="btn btn-soft-green btn-sm">Publicar</button>
+                            </form>
+
+                            <form th:if="${ev.status().name() == 'PUBLICADO'}"
+                                  method="post"
+                                  th:action="@{/organizador/eventos/{id}/encerrar(id=${ev.id()})}"
+                                  th:data-nome="${ev.titulo()}"
+                                  data-confirm-title="Encerrar evento"
+                                  data-confirm-message="Deseja encerrar o evento {nome}? Após encerrado, ele não receberá novas inscrições e os certificados serão liberados aos presentes."
+                                  data-confirm-btn="Encerrar evento"
+                                  data-confirm-variant="ifce"
+                                  class="d-inline js-confirm-form">
+                                <button type="submit" class="btn btn-ghost btn-sm">Encerrar</button>
+                            </form>
+
+                            <a class="btn btn-ghost btn-sm"
+                               th:href="@{/organizador/eventos/{id}/editar(id=${ev.id()})}">Editar</a>
+
+                            <form method="post"
+                                  th:action="@{/organizador/eventos/{id}/excluir(id=${ev.id()})}"
+                                  th:data-nome="${ev.titulo()}"
+                                  data-confirm-title="Excluir evento"
+                                  data-confirm-message="Tem certeza que deseja excluir o evento {nome}? Todas as atividades vinculadas a ele também serão removidas."
+                                  data-confirm-btn="Excluir evento"
+                                  data-confirm-variant="danger"
+                                  class="d-inline js-confirm-form">
+                                <button type="submit" class="btn btn-reject btn-sm">Excluir</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
